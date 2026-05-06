@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Energy Upgrade ROI Verifier</title>
+  <meta name="description" content="Energy Upgrade ROI Verifier" />
+  <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100vw; min-height: 100vh; font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #0a0f1e; color: #e2e8f0; }
+body { overflow-y: auto; overflow-x: hidden; }
+
+:root {
+  --navy-900: #0a0f1e;
+  --navy-800: #0d1426;
+  --navy-700: #111827;
+  --navy-600: #1a2438;
+  --navy-500: #243049;
+  --navy-400: #2d3d5c;
+  --accent: #3b82f6;
+  --accent-glow: rgba(59,130,246,0.15);
+  --accent-dark: #1d4ed8;
+  --green: #10b981;
+  --green-bg: rgba(16,185,129,0.1);
+  --yellow: #f59e0b;
+  --yellow-bg: rgba(245,158,11,0.1);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.1);
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border: rgba(255,255,255,0.07);
+  --border-accent: rgba(59,130,246,0.3);
+  --panel-bg: #0d1426;
+  --input-bg: #111827;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+/* HEADER */
+.site-header {
+  background: var(--navy-800);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.brand-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+.brand-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.header-badge {
+  background: var(--accent-glow);
+  border: 1px solid var(--border-accent);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* MAIN */
+.main-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+.page-intro {
+  margin-bottom: 28px;
+}
+.page-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+.page-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  max-width: 720px;
+  line-height: 1.6;
+}
+
+.layout-grid {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* PANELS */
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 22px;
+  background: var(--navy-600);
+  border-bottom: 1px solid var(--border);
+}
+.panel-icon { font-size: 18px; }
+.panel-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* FORM */
+.form-section {
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 14px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full-width { grid-column: 1 / -1; }
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.optional {
+  color: var(--text-muted);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.form-control {
+  background: var(--input-bg);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 14px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+  font-family: inherit;
+}
+.form-control:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.form-control option {
+  background: var(--navy-700);
+  color: var(--text-primary);
+}
+.input-prefix {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.prefix {
+  position: absolute;
+  left: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 1;
+}
+.form-control.has-prefix { padding-left: 32px; }
+
+.calc-btn {
+  margin: 20px 22px;
+  width: calc(100% - 44px);
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.calc-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(59,130,246,0.35);
+}
+.calc-btn:active { transform: translateY(0); }
+
+/* RESULTS PLACEHOLDER */
+.results-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 40px;
+  text-align: center;
+  min-height: 400px;
+}
+.placeholder-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+.placeholder-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+.placeholder-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 320px;
+  line-height: 1.6;
+}
+
+/* VERDICT BANNER */
+.verdict-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.verdict-banner.pass { background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(16,185,129,0.05)); border-left: 4px solid var(--green); }
+.verdict-banner.caution { background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(245,158,11,0.05)); border-left: 4px solid var(--yellow); }
+.verdict-banner.fail { background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(239,68,68,0.05)); border-left: 4px solid var(--red); }
+.verdict-icon { font-size: 32px; }
+.verdict-text { flex: 1; }
+.verdict-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.verdict-banner.pass .verdict-title { color: var(--green); }
+.verdict-banner.caution .verdict-title { color: var(--yellow); }
+.verdict-banner.fail .verdict-title { color: var(--red); }
+.verdict-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+.verdict-badge {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.verdict-banner.pass .verdict-badge { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+.verdict-banner.caution .verdict-badge { background: var(--yellow-bg); color: var(--yellow); border: 1px solid rgba(245,158,11,0.3); }
+.verdict-banner.fail .verdict-badge { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+
+/* FLAGS */
+#flagsContainer { padding: 0 24px; }
+.flag-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  margin: 8px 0;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.flag-item.flag-warn { background: var(--yellow-bg); border: 1px solid rgba(245,158,11,0.2); color: #fde68a; }
+.flag-item.flag-danger { background: var(--red-bg); border: 1px solid rgba(239,68,68,0.2); color: #fca5a5; }
+.flag-item.flag-info { background: var(--accent-glow); border: 1px solid var(--border-accent); color: #93c5fd; }
+
+/* COMPARISON */
+.comparison-section, .metrics-section, .incentives-section, .cashflow-section {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.comparison-col {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.comparison-col.contractor { border-color: rgba(100,116,139,0.3); }
+.comparison-col.independent { border-color: var(--border-accent); }
+.comp-header {
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.comparison-col.contractor .comp-header { background: rgba(100,116,139,0.15); color: var(--text-secondary); }
+.comparison-col.independent .comp-header { background: var(--accent-glow); color: var(--accent); }
+.comp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 14px;
+  border-top: 1px solid var(--border);
+}
+.comp-label { font-size: 12px; color: var(--text-muted); }
+.comp-value { font-size: 14px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.ashrae-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--navy-600);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  line-height: 1.6;
+  border-left: 3px solid var(--accent);
+}
+
+/* METRICS */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.metric-card {
+  background: var(--navy-600);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+.metric-card:hover { border-color: var(--border-accent); }
+.metric-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.metric-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+.metric-value.positive { color: var(--green); }
+.metric-value.negative { color: var(--red); }
+.metric-sub { font-size: 11px; color: var(--text-muted); }
+
+/* INCENTIVES */
+.incentives-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.incentive-card {
+  background: var(--navy-600);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+}
+.incentive-card.highlight-card {
+  border-color: var(--border-accent);
+  background: linear-gradient(135deg, var(--navy-600), var(--navy-500));
+}
+.incentive-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+.incentive-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--green);
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.highlight-card .incentive-value { color: var(--accent); }
+.incentive-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+/* CASH FLOW TABLE */
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.cashflow-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.cashflow-table thead tr {
+  background: var(--navy-500);
+}
+.cashflow-table th {
+  padding: 10px 16px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-align: right;
+}
+.cashflow-table th:first-child { text-align: left; }
+.cashflow-table td {
+  padding: 9px 16px;
+  border-top: 1px solid var(--border);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.cashflow-table td:first-child { text-align: left; font-weight: 600; color: var(--text-secondary); }
+.cashflow-table tbody tr:hover { background: rgba(59,130,246,0.04); }
+.cashflow-table .payback-row { background: rgba(16,185,129,0.07); }
+.cashflow-table .payback-row td { color: var(--green); }
+.cashflow-table .payback-row td:first-child { color: var(--green); }
+.td-positive { color: var(--green) !important; }
+.td-negative { color: var(--red) !important; }
+
+/* DISCLAIMER */
+.disclaimer {
+  display: flex;
+  gap: 12px;
+  padding: 18px 24px;
+  background: rgba(245,158,11,0.06);
+  border-top: 1px solid rgba(245,158,11,0.15);
+}
+.disclaimer-icon { font-size: 18px; flex-shrink: 0; padding-top: 1px; }
+.disclaimer-text {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+.disclaimer-text strong { color: var(--yellow); }
+
+/* FOOTER */
+.site-footer {
+  background: var(--navy-800);
+  border-top: 1px solid var(--border);
+  padding: 16px 24px;
+  margin-top: 40px;
+}
+.footer-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+  .layout-grid { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .incentives-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  .main-content { padding: 20px 16px; }
+  .page-title { font-size: 20px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-group.full-width { grid-column: 1; }
+  .comparison-grid { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: 1fr 1fr; }
+  .incentives-grid { grid-template-columns: 1fr; }
+  .header-badge { display: none; }
+  .footer-inner { flex-direction: column; gap: 6px; text-align: center; }
+}
+
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <div class="brand-name">EnergyVerify Pro</div>
+          <div class="brand-sub">Commercial Building ROI Verifier</div>
+        </div>
+      </div>
+      <div class="header-badge">ASHRAE Guideline 14 Methodology</div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="page-intro">
+      <h1 class="page-title">Independently Verify Contractor Energy Savings Claims</h1>
+      <p class="page-desc">Before committing to expensive upgrades, use this professional screening tool to compare contractor claims against published ASHRAE benchmarks and calculate true financial returns.</p>
+    </div>
+
+    <div class="layout-grid">
+      <!-- INPUTS PANEL -->
+      <section class="panel inputs-panel">
+        <div class="panel-header">
+          <span class="panel-icon">🏢</span>
+          <h2 class="panel-title">Building &amp; Project Parameters</h2>
+        </div>
+
+        <div class="form-section">
+          <div class="section-label">BUILDING PROFILE</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Building Type</label>
+              <select id="buildingType" class="form-control">
+                <option value="office">Office</option>
+                <option value="retail">Retail</option>
+                <option value="warehouse">Warehouse</option>
+                <option value="industrial">Industrial</option>
+                <option value="healthcare">Healthcare</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Building Size (sq ft)</label>
+              <input type="number" id="buildingSize" class="form-control" placeholder="e.g. 50000" min="1000" />
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label">Climate Zone</label>
+              <select id="climateZone" class="form-control">
+                <option value="1">Zone 1 — Very Hot / Humid (Miami, Honolulu)</option>
+                <option value="2">Zone 2 — Hot / Humid (Houston, Phoenix)</option>
+                <option value="3">Zone 3 — Warm / Mixed (Atlanta, Los Angeles)</option>
+                <option value="4">Zone 4 — Mixed / Marine (Seattle, Baltimore)</option>
+                <option value="5">Zone 5 — Cool (Chicago, Denver)</option>
+                <option value="6">Zone 6 — Cold (Minneapolis, Burlington)</option>
+                <option value="7">Zone 7 — Very Cold (Duluth, Fairbanks)</option>
+                <option value="8">Zone 8 — Subarctic / Arctic (Alaska interior)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-label">CURRENT ENERGY COSTS</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Current Annual Energy Cost ($)</label>
+              <div class="input-prefix">
+                <span class="prefix">$</span>
+                <input type="number" id="annualEnergyCost" class="form-control has-prefix" placeholder="e.g. 120000" min="0" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Monthly Demand Charge <span class="optional">(optional)</span></label>
+              <div class="input-prefix">
+                <span class="prefix">$/kW</span>
+                <input type="number" id="demandCharge" class="form-control has-prefix" placeholder="e.g. 15.00" min="0" step="0.01" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Electricity Rate ($/kWh)</label>
+              <div class="input-prefix">
+                <span class="prefix">$</span>
+                <input type="number" id="electricityRate" class="form-control has-prefix" placeholder="e.g. 0.12" min="0" step="0.001" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-label">PROPOSED UPGRADE</div>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label">Upgrade Type</label>
+              <select id="upgradeType" class="form-control">
+                <option value="hvac">HVAC System Replacement / Upgrade</option>
+                <option value="lighting">LED Lighting Retrofit</option>
+                <option value="controls">Building Controls / BMS</option>
+                <option value="combined">Combined (HVAC + Lighting + Controls)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contractor's Claimed Annual Savings ($)</label>
+              <div class="input-prefix">
+                <span class="prefix">$</span>
+                <input type="number" id="claimedSavings" class="form-control has-prefix" placeholder="e.g. 35000" min="0" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contractor's Quoted Project Cost ($)</label>
+              <div class="input-prefix">
+                <span class="prefix">$</span>
+                <input type="number" id="projectCost" class="form-control has-prefix" placeholder="e.g. 200000" min="0" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-label">FINANCIAL ASSUMPTIONS</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Discount Rate for NPV (%)</label>
+              <div class="input-prefix">
+                <span class="prefix">%</span>
+                <input type="number" id="discountRate" class="form-control has-prefix" placeholder="6" value="6" min="0" max="50" step="0.1" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Energy Price Escalation Rate (%)</label>
+              <div class="input-prefix">
+                <span class="prefix">%</span>
+                <input type="number" id="escalationRate" class="form-control has-prefix" placeholder="3" value="3" min="0" max="20" step="0.1" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="calculateBtn" class="calc-btn">RUN VERIFICATION ANALYSIS</button>
+      </section>
+
+      <!-- RESULTS PANEL -->
+      <section class="panel results-panel" id="resultsPanel">
+        <div class="results-placeholder" id="resultsPlaceholder">
+          <div class="placeholder-icon">📊</div>
+          <div class="placeholder-title">Results will appear here</div>
+          <div class="placeholder-desc">Fill in the parameters on the left and click "Run Verification Analysis" to generate your independent assessment.</div>
+        </div>
+
+        <div class="results-content" id="resultsContent" style="display:none">
+          <!-- Verdict Banner -->
+          <div class="verdict-banner" id="verdictBanner">
+            <div class="verdict-icon" id="verdictIcon"></div>
+            <div class="verdict-text">
+              <div class="verdict-title" id="verdictTitle"></div>
+              <div class="verdict-sub" id="verdictSub"></div>
+            </div>
+            <div class="verdict-badge" id="verdictBadge"></div>
+          </div>
+
+          <!-- Flags -->
+          <div id="flagsContainer"></div>
+
+          <!-- Side-by-side comparison -->
+          <div class="comparison-section">
+            <div class="section-label">SAVINGS CLAIM COMPARISON</div>
+            <div class="comparison-grid">
+              <div class="comparison-col contractor">
+                <div class="comp-header">Contractor's Numbers</div>
+                <div class="comp-row">
+                  <span class="comp-label">Claimed Annual Savings</span>
+                  <span class="comp-value" id="comp-claimed"></span>
+                </div>
+                <div class="comp-row">
+                  <span class="comp-label">% of Current Energy Cost</span>
+                  <span class="comp-value" id="comp-claimed-pct"></span>
+                </div>
+                <div class="comp-row">
+                  <span class="comp-label">Simple Payback</span>
+                  <span class="comp-value" id="comp-payback-contractor"></span>
+                </div>
+              </div>
+              <div class="comparison-col independent">
+                <div class="comp-header">Independent Estimate</div>
+                <div class="comp-row">
+                  <span class="comp-label">ASHRAE-Based Savings</span>
+                  <span class="comp-value" id="comp-independent"></span>
+                </div>
+                <div class="comp-row">
+                  <span class="comp-label">% of Current Energy Cost</span>
+                  <span class="comp-value" id="comp-independent-pct"></span>
+                </div>
+                <div class="comp-row">
+                  <span class="comp-label">Adjusted Payback</span>
+                  <span class="comp-value" id="comp-payback-independent"></span>
+                </div>
+              </div>
+            </div>
+            <div class="ashrae-note" id="ashraeNote"></div>
+          </div>
+
+          <!-- Financial Metrics -->
+          <div class="metrics-section">
+            <div class="section-label">FINANCIAL METRICS (10-YEAR ANALYSIS)</div>
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <div class="metric-label">Simple Payback</div>
+                <div class="metric-value" id="metric-payback"></div>
+                <div class="metric-sub">years</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Adjusted Payback</div>
+                <div class="metric-value" id="metric-adj-payback"></div>
+                <div class="metric-sub">years (with escalation)</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Net Present Value</div>
+                <div class="metric-value" id="metric-npv"></div>
+                <div class="metric-sub">10-year NPV</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Internal Rate of Return</div>
+                <div class="metric-value" id="metric-irr"></div>
+                <div class="metric-sub">annualized IRR</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">10-Year Net Benefit</div>
+                <div class="metric-value" id="metric-net-benefit"></div>
+                <div class="metric-sub">total savings minus cost</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Benefit-Cost Ratio</div>
+                <div class="metric-value" id="metric-bcr"></div>
+                <div class="metric-sub">10-year savings / project cost</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Federal Incentives -->
+          <div class="incentives-section">
+            <div class="section-label">ESTIMATED FEDERAL TAX INCENTIVES</div>
+            <div class="incentives-grid">
+              <div class="incentive-card">
+                <div class="incentive-title">179D Commercial Deduction</div>
+                <div class="incentive-value" id="incentive-179d"></div>
+                <div class="incentive-desc">Up to $5.00/sq ft for HVAC, lighting, envelope improvements meeting ASHRAE 90.1 baseline. Prevailing wage bonus applies.</div>
+              </div>
+              <div class="incentive-card">
+                <div class="incentive-title">IRA Investment Tax Credit</div>
+                <div class="incentive-value" id="incentive-ira"></div>
+                <div class="incentive-desc">Energy efficiency commercial building credit (48E). Rate varies by project type and prevailing wage/apprenticeship compliance.</div>
+              </div>
+              <div class="incentive-card highlight-card">
+                <div class="incentive-title">Total Incentive Estimate</div>
+                <div class="incentive-value" id="incentive-total"></div>
+                <div class="incentive-desc">Effective net project cost after estimated incentives. Consult a tax professional for actual eligibility and amounts.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cash Flow Table -->
+          <div class="cashflow-section">
+            <div class="section-label">10-YEAR CASH FLOW PROJECTION</div>
+            <div class="table-wrapper">
+              <table class="cashflow-table" id="cashflowTable">
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Annual Savings</th>
+                    <th>Cumulative Savings</th>
+                    <th>Discounted Savings</th>
+                    <th>Cumulative NPV</th>
+                  </tr>
+                </thead>
+                <tbody id="cashflowBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Disclaimer -->
+          <div class="disclaimer">
+            <div class="disclaimer-icon">⚠️</div>
+            <div class="disclaimer-text">
+              <strong>SCREENING TOOL DISCLAIMER:</strong> EnergyVerify Pro is an independent screening tool based on published ASHRAE Guideline 14 typical savings ranges and is NOT a substitute for a formal ASHRAE Level II or Level III Energy Audit. Actual savings depend on building-specific conditions, equipment age, occupancy patterns, utility tariff structures, and installation quality. All financial projections are estimates. Federal incentive values are estimates only — consult a qualified tax advisor before making financial decisions. Contractor quotes should be evaluated by a licensed professional energy engineer (PE or CEM).
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>EnergyVerify Pro &mdash; Professional Energy Screening Tool</span>
+      <span>Based on ASHRAE Guideline 14-2014 &amp; ASHRAE 90.1 Benchmarks</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+// ── ASHRAE Guideline 14 Typical Savings Ranges (% of total energy cost) ──
+// Source: ASHRAE Guideline 14-2014, CBECS data, DOE commercial building studies
+const ASHRAE_SAVINGS = {
+  hvac: {
+    office:     { low: 0.15, mid: 0.22, high: 0.30 },
+    retail:     { low: 0.12, mid: 0.18, high: 0.25 },
+    warehouse:  { low: 0.10, mid: 0.15, high: 0.22 },
+    industrial: { low: 0.08, mid: 0.13, high: 0.20 },
+    healthcare: { low: 0.12, mid: 0.18, high: 0.26 },
+  },
+  lighting: {
+    office:     { low: 0.10, mid: 0.15, high: 0.20 },
+    retail:     { low: 0.14, mid: 0.20, high: 0.28 },
+    warehouse:  { low: 0.18, mid: 0.26, high: 0.34 },
+    industrial: { low: 0.15, mid: 0.22, high: 0.30 },
+    healthcare: { low: 0.08, mid: 0.12, high: 0.18 },
+  },
+  controls: {
+    office:     { low: 0.08, mid: 0.14, high: 0.20 },
+    retail:     { low: 0.06, mid: 0.11, high: 0.17 },
+    warehouse:  { low: 0.05, mid: 0.09, high: 0.14 },
+    industrial: { low: 0.06, mid: 0.10, high: 0.16 },
+    healthcare: { low: 0.07, mid: 0.12, high: 0.18 },
+  },
+  combined: {
+    office:     { low: 0.28, mid: 0.40, high: 0.52 },
+    retail:     { low: 0.26, mid: 0.36, high: 0.48 },
+    warehouse:  { low: 0.28, mid: 0.40, high: 0.54 },
+    industrial: { low: 0.24, mid: 0.34, high: 0.46 },
+    healthcare: { low: 0.22, mid: 0.32, high: 0.44 },
+  },
+};
+
+// Climate zone adjustment factors for HVAC savings (relative to zone 4 baseline)
+// Zones with extreme weather have higher HVAC savings potential
+const CLIMATE_HVAC_FACTOR = { 1:1.12, 2:1.08, 3:1.04, 4:1.00, 5:1.06, 6:1.10, 7:1.14, 8:1.18 };
+// Climate zone adjustment for lighting (minimal effect, slight variation for daylighting potential)
+const CLIMATE_LIGHTING_FACTOR = { 1:0.95, 2:0.97, 3:1.00, 4:1.02, 5:1.00, 6:0.98, 7:0.97, 8:0.96 };
+// Cost per sqft benchmarks for typical project costs ($/sqft)
+const COST_BENCHMARKS = {
+  hvac:     { low: 8, mid: 14, high: 22 },
+  lighting: { low: 2, mid: 4,  high: 7  },
+  controls: { low: 3, mid: 6,  high: 10 },
+  combined: { low: 12, mid: 22, high: 36 },
+};
+
+// 179D deduction per sqft by upgrade type
+const DEDUCTION_179D = {
+  hvac:     { min: 0.50, max: 1.80 },
+  lighting: { min: 0.50, max: 1.60 },
+  controls: { min: 0.30, max: 1.00 },
+  combined: { min: 1.50, max: 5.00 },
+};
+
+function fmt(n, decimals = 0) {
+  if (n === null || n === undefined || isNaN(n)) return 'N/A';
+  return n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+function fmtMoney(n, decimals = 0) {
+  if (n === null || n === undefined || isNaN(n)) return 'N/A';
+  const prefix = n < 0 ? '-$' : '$';
+  return prefix + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+function fmtPct(n, decimals = 1) {
+  if (n === null || n === undefined || isNaN(n)) return 'N/A';
+  return fmt(n, decimals) + '%';
+}
+
+// Newton-Raphson IRR solver
+function calcIRR(cashflows, guess = 0.1) {
+  let rate = guess;
+  for (let iter = 0; iter < 1000; iter++) {
+    let npv = 0, dnpv = 0;
+    for (let t = 0; t < cashflows.length; t++) {
+      npv  += cashflows[t] / Math.pow(1 + rate, t);
+      dnpv -= t * cashflows[t] / Math.pow(1 + rate, t + 1);
+    }
+    if (Math.abs(dnpv) < 1e-10) break;
+    const newRate = rate - npv / dnpv;
+    if (Math.abs(newRate - rate) < 1e-7) { rate = newRate; break; }
+    rate = newRate;
+  }
+  return isFinite(rate) ? rate : null;
+}
+
+document.getElementById('calculateBtn').addEventListener('click', runAnalysis);
+
+function runAnalysis() {
+  const buildingType   = document.getElementById('buildingType').value;
+  const buildingSize   = parseFloat(document.getElementById('buildingSize').value);
+  const climateZone    = parseInt(document.getElementById('climateZone').value);
+  const annualEnergy   = parseFloat(document.getElementById('annualEnergyCost').value);
+  const demandCharge   = parseFloat(document.getElementById('demandCharge').value) || 0;
+  const upgradeType    = document.getElementById('upgradeType').value;
+  const claimedSavings = parseFloat(document.getElementById('claimedSavings').value);
+  const projectCost    = parseFloat(document.getElementById('projectCost').value);
+  const elecRate       = parseFloat(document.getElementById('electricityRate').value) || 0.12;
+  const discountRate   = parseFloat(document.getElementById('discountRate').value) / 100 || 0.06;
+  const escalationRate = parseFloat(document.getElementById('escalationRate').value) / 100 || 0.03;
+
+  // Validation
+  if (!buildingSize || !annualEnergy || !claimedSavings || !projectCost) {
+    alert('Please fill in all required fields: Building Size, Annual Energy Cost, Claimed Savings, and Project Cost.');
+    return;
+  }
+
+  // ── ASHRAE Independent Savings Estimate ──
+  const savingsRange = ASHRAE_SAVINGS[upgradeType][buildingType];
+  let hvacFactor = 1.0, lightFactor = 1.0;
+  if (upgradeType === 'hvac' || upgradeType === 'combined') {
+    hvacFactor = CLIMATE_HVAC_FACTOR[climateZone];
+  }
+  if (upgradeType === 'lighting' || upgradeType === 'combined') {
+    lightFactor = CLIMATE_LIGHTING_FACTOR[climateZone];
+  }
+  // For combined, blend the factors
+  let climateFactor = 1.0;
+  if (upgradeType === 'combined') climateFactor = (hvacFactor * 0.6 + lightFactor * 0.4);
+  else if (upgradeType === 'hvac') climateFactor = hvacFactor;
+  else if (upgradeType === 'lighting') climateFactor = lightFactor;
+  else climateFactor = (CLIMATE_HVAC_FACTOR[climateZone] * 0.5 + lightFactor * 0.5);
+
+  const indepLow  = annualEnergy * savingsRange.low  * climateFactor;
+  const indepMid  = annualEnergy * savingsRange.mid  * climateFactor;
+  const indepHigh = annualEnergy * savingsRange.high * climateFactor;
+
+  // ── Plausibility Check ──
+  const claimedPct = claimedSavings / annualEnergy;
+  const exceeds40  = claimedPct > 0.40;
+  // For combined upgrades, 40% threshold is more lenient
+  const hardCap = upgradeType === 'combined' ? 0.60 : 0.40;
+  const ratio   = claimedSavings / indepMid; // how many times larger than ASHRAE mid
+
+  let verdictClass, verdictIcon, verdictTitle, verdictSub, verdictBadge;
+  if (ratio <= 1.15 && !exceeds40) {
+    verdictClass = 'pass';
+    verdictIcon  = '✅';
+    verdictTitle = 'CLAIM LOOKS REASONABLE';
+    verdictSub   = `Contractor's claimed savings of ${fmtMoney(claimedSavings)}/yr are within ${fmtPct((ratio-1)*100)} of the ASHRAE-based independent estimate of ${fmtMoney(indepMid)}/yr. This claim is consistent with published benchmarks for ${upgradeType.toUpperCase()} upgrades in ${buildingType} buildings.`;
+    verdictBadge = 'PASS';
+  } else if (ratio <= 1.50 && claimedPct <= hardCap) {
+    verdictClass = 'caution';
+    verdictIcon  = '⚠️';
+    verdictTitle = 'VERIFY FURTHER';
+    verdictSub   = `Contractor's claimed savings are ${fmtPct((ratio-1)*100)} above the ASHRAE mid-point estimate. This doesn't disqualify the project, but warrants deeper due diligence. Request detailed energy modeling and measurement & verification (M&V) plan per ASHRAE Guideline 14.`;
+    verdictBadge = 'CAUTION';
+  } else {
+    verdictClass = 'fail';
+    verdictIcon  = '🚨';
+    verdictTitle = "NUMBERS DON'T ADD UP";
+    verdictSub   = `Contractor's claimed savings are ${fmtPct((ratio-1)*100)} above the ASHRAE independent estimate and ${fmtPct(claimedPct*100)} of your total energy spend. Claims at this level are statistically improbable. Do not proceed without a third-party ASHRAE Level II energy audit.`;
+    verdictBadge = 'RED FLAG';
+  }
+
+  // ── Flags ──
+  const flags = [];
+  if (exceeds40 && upgradeType !== 'combined') {
+    flags.push({ type: 'flag-danger', msg: `⛔ CRITICAL: Claimed savings (${fmtPct(claimedPct*100)} of energy spend) exceed the 40% statistical improbability threshold for single-measure ${upgradeType.toUpperCase()} upgrades. ASHRAE research rarely documents savings above 30% for this measure type.` });
+  }
+  if (upgradeType === 'combined' && claimedPct > 0.55) {
+    flags.push({ type: 'flag-danger', msg: `⛔ CRITICAL: Even for combined upgrades, savings above 55% of total energy spend are extremely rare. This claim requires independent verification by a licensed PE or CEM.` });
+  }
+  if (ratio > 1.5) {
+    flags.push({ type: 'flag-warn', msg: `⚠️ HIGH VARIANCE: Claimed savings are ${fmt(ratio,2)}× higher than ASHRAE median. While building-specific conditions can vary, this gap significantly exceeds typical uncertainty ranges (±20%).` });
+  }
+  // Cost benchmark check
+  const costBench = COST_BENCHMARKS[upgradeType];
+  const costPerSqft = projectCost / buildingSize;
+  if (costPerSqft < costBench.low * 0.7) {
+    flags.push({ type: 'flag-warn', msg: `⚠️ COST TOO LOW: Project cost of ${fmtMoney(costPerSqft,2)}/sqft is below typical ${upgradeType.toUpperCase()} project range ($${costBench.low}–$${costBench.high}/sqft). Unusually low bids may indicate scope gaps, deferred commissioning, or use of substandard equipment.` });
+  } else if (costPerSqft > costBench.high * 1.4) {
+    flags.push({ type: 'flag-warn', msg: `⚠️ COST ELEVATED: Project cost of ${fmtMoney(costPerSqft,2)}/sqft exceeds typical ${upgradeType.toUpperCase()} range ($${costBench.low}–$${costBench.high}/sqft) by >40%. Get competitive bids or request detailed cost breakdown.` });
+  }
+  const contractorPayback = projectCost / claimedSavings;
+  if (contractorPayback < 2.0) {
+    flags.push({ type: 'flag-info', msg: `ℹ️ OUTSTANDING ROI: A ${fmt(contractorPayback,1)}-year simple payback is exceptional. Verify that operational savings are the sole driver and that one-time rebates or non-recurring incentives are not being counted as annual savings.` });
+  }
+
+  // ── Financial Calculations ──
+  // Use contractor's claimed savings for financial metrics (that's what they're selling you)
+  const simplePayback = projectCost / claimedSavings;
+
+  // Adjusted payback using NPV break-even
+  let cumNPV = -projectCost;
+  let adjPayback = null;
+  const cashflows = [-projectCost];
+  const cashflowRows = [];
+  let cumSavings = 0;
+  let prevCumNPV = -projectCost;
+
+  for (let yr = 1; yr <= 10; yr++) {
+    const escalatedSavings = claimedSavings * Math.pow(1 + escalationRate, yr - 1);
+    const discounted = escalatedSavings / Math.pow(1 + discountRate, yr);
+    cumSavings += escalatedSavings;
+    cumNPV += discounted;
+    cashflows.push(escalatedSavings);
+
+    // Find adjusted payback (when NPV turns positive)
+    if (adjPayback === null && prevCumNPV < 0 && cumNPV >= 0) {
+      // Linear interpolation
+      adjPayback = yr - 1 + Math.abs(prevCumNPV) / (cumNPV - prevCumNPV);
+    }
+    prevCumNPV = cumNPV;
+    cashflowRows.push({ yr, escalatedSavings, cumSavings, discounted, cumNPV });
+  }
+  if (adjPayback === null && cumNPV < 0) adjPayback = '>10';
+  else if (adjPayback === null) adjPayback = simplePayback; // short payback
+
+  const npv10 = cumNPV;
+  const netBenefit10 = cumSavings - projectCost;
+  const bcr = cumSavings / projectCost;
+
+  const irr = calcIRR(cashflows);
+  const irrDisplay = irr !== null && irr > -0.99 ? fmtPct(irr * 100, 1) : 'N/A';
+
+  // Adjusted payback for INDEPENDENT estimate
+  const indepSimplePayback = projectCost / indepMid;
+  let indepAdjPayback = null;
+  let indepCumNPV = -projectCost;
+  let indepPrevCumNPV = -projectCost;
+  for (let yr = 1; yr <= 10; yr++) {
+    const esc = indepMid * Math.pow(1 + escalationRate, yr - 1);
+    const disc = esc / Math.pow(1 + discountRate, yr);
+    indepCumNPV += disc;
+    if (indepAdjPayback === null && indepPrevCumNPV < 0 && indepCumNPV >= 0) {
+      indepAdjPayback = yr - 1 + Math.abs(indepPrevCumNPV) / (indepCumNPV - indepPrevCumNPV);
+    }
+    indepPrevCumNPV = indepCumNPV;
+  }
+  if (indepAdjPayback === null) indepAdjPayback = '>10';
+
+  // ── Federal Incentives ──
+  const d179Range  = DEDUCTION_179D[upgradeType];
+  // Estimate using mid-point deduction × 21% corporate tax rate assumption
+  const d179PerSqft = (d179Range.min + d179Range.max) / 2;
+  const d179Value  = Math.min(d179PerSqft * buildingSize * 0.21, d179Range.max * buildingSize * 0.21);
+  // IRA 48E credit — simplified: 6% base credit on project cost for qualifying projects
+  const iraCredit  = upgradeType === 'combined' ? projectCost * 0.06 : projectCost * 0.04;
+  const totalIncentive = d179Value + iraCredit;
+
+  // ── Render ──
+  document.getElementById('resultsPlaceholder').style.display = 'none';
+  document.getElementById('resultsContent').style.display = 'block';
+
+  // Verdict
+  const banner = document.getElementById('verdictBanner');
+  banner.className = 'verdict-banner ' + verdictClass;
+  document.getElementById('verdictIcon').textContent  = verdictIcon;
+  document.getElementById('verdictTitle').textContent = verdictTitle;
+  document.getElementById('verdictSub').textContent   = verdictSub;
+  document.getElementById('verdictBadge').textContent = verdictBadge;
+
+  // Flags
+  const flagsEl = document.getElementById('flagsContainer');
+  flagsEl.innerHTML = flags.map(f =>
+    `<div class="flag-item ${f.type}">${f.msg}</div>`
+  ).join('');
+
+  // Comparison
+  document.getElementById('comp-claimed').textContent           = fmtMoney(claimedSavings) + '/yr';
+  document.getElementById('comp-claimed-pct').textContent       = fmtPct(claimedPct * 100);
+  document.getElementById('comp-payback-contractor').textContent = fmt(contractorPayback, 1) + ' yrs';
+  document.getElementById('comp-independent').textContent       = fmtMoney(indepMid) + '/yr';
+  document.getElementById('comp-independent-pct').textContent   = fmtPct((indepMid / annualEnergy) * 100);
+  document.getElementById('comp-payback-independent').textContent = (typeof indepAdjPayback === 'number' ? fmt(indepAdjPayback, 1) + ' yrs' : indepAdjPayback);
+
+  const upgradeLabels = { hvac:'HVAC', lighting:'LED Lighting', controls:'Building Controls/BMS', combined:'Combined' };
+  const buildingLabels = { office:'Office', retail:'Retail', warehouse:'Warehouse', industrial:'Industrial', healthcare:'Healthcare' };
+  document.getElementById('ashraeNote').innerHTML =
+    `<strong>ASHRAE Basis:</strong> Independent estimate range for ${upgradeLabels[upgradeType]} in ${buildingLabels[buildingType]} buildings: ` +
+    `${fmtMoney(indepLow)}–${fmtMoney(indepHigh)}/yr (mid: ${fmtMoney(indepMid)}/yr). ` +
+    `Climate Zone ${climateZone} adjustment factor: ${fmt(climateFactor, 3)}×. ` +
+    `Source: ASHRAE Guideline 14-2014, CBECS 2018, DOE Commercial Building Benchmarks.`;
+
+  // Financial metrics
+  document.getElementById('metric-payback').textContent     = fmt(simplePayback, 1);
+  document.getElementById('metric-adj-payback').textContent = typeof adjPayback === 'number' ? fmt(adjPayback, 1) : adjPayback;
+  const npvEl = document.getElementById('metric-npv');
+  npvEl.textContent = fmtMoney(npv10);
+  npvEl.className   = 'metric-value ' + (npv10 >= 0 ? 'positive' : 'negative');
+  document.getElementById('metric-irr').textContent        = irrDisplay;
+  const nbEl = document.getElementById('metric-net-benefit');
+  nbEl.textContent = fmtMoney(netBenefit10);
+  nbEl.className   = 'metric-value ' + (netBenefit10 >= 0 ? 'positive' : 'negative');
+  document.getElementById('metric-bcr').textContent        = fmt(bcr, 2) + '×';
+
+  // Incentives
+  document.getElementById('incentive-179d').textContent  = fmtMoney(d179Value);
+  document.getElementById('incentive-ira').textContent   = fmtMoney(iraCredit);
+  document.getElementById('incentive-total').textContent = fmtMoney(totalIncentive);
+
+  // Cash flow table
+  const tbody = document.getElementById('cashflowBody');
+  tbody.innerHTML = cashflowRows.map(row => {
+    const isPastPayback = row.yr === Math.ceil(typeof adjPayback === 'number' ? adjPayback : 999);
+    const trClass = (row.cumNPV >= 0 && cashflowRows[row.yr - 2] && cashflowRows[row.yr - 2].cumNPV < 0) ? ' class="payback-row"' : '';
+    const cumNpvClass = row.cumNPV >= 0 ? 'td-positive' : 'td-negative';
+    return `<tr${trClass}>
+      <td>Year ${row.yr}</td>
+      <td>${fmtMoney(row.escalatedSavings)}</td>
+      <td>${fmtMoney(row.cumSavings)}</td>
+      <td>${fmtMoney(row.discounted)}</td>
+      <td class="${cumNpvClass}">${fmtMoney(row.cumNPV)}</td>
+    </tr>`;
+  }).join('');
+
+  // Scroll results into view on mobile
+  document.getElementById('resultsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+</script>
+</body>
+</html>
